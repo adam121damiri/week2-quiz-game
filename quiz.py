@@ -31,3 +31,38 @@ class Quiz:
     def correct_choice(self):
         """Return the text of the correct choice."""
         return self.choices[self.answer - 1]  # list index starts at 0
+
+    def to_dict(self):
+        """Return this quiz as a dict, ready to save as JSON."""
+        return {
+            "question": self.question,
+            "choices": self.choices,
+            "answer": self.answer,
+        }
+
+    @classmethod
+    def from_dict(cls, data):
+        """Make a Quiz from a dict loaded from JSON.
+
+        Raises ValueError if the data does not have the right shape.
+        """
+        if not isinstance(data, dict):
+            raise ValueError("a quiz must be a JSON object")
+
+        question = data.get("question")
+        choices = data.get("choices")
+        answer = data.get("answer")
+
+        if not isinstance(question, str) or question.strip() == "":
+            raise ValueError("'question' must be text that is not empty")
+        if (
+            not isinstance(choices, list)
+            or len(choices) != NUM_CHOICES
+            or not all(isinstance(choice, str) for choice in choices)
+        ):
+            raise ValueError(f"'choices' must be a list of {NUM_CHOICES} texts")
+        # bool is a kind of int in Python, so reject True/False on purpose
+        if not isinstance(answer, int) or isinstance(answer, bool) or not 1 <= answer <= NUM_CHOICES:
+            raise ValueError(f"'answer' must be a number from 1 to {NUM_CHOICES}")
+
+        return cls(question, choices, answer)

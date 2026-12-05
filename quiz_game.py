@@ -1,7 +1,14 @@
 """The QuizGame class: manages the menu, the quizzes and the best score."""
 
+import json
+from pathlib import Path
+
 from quiz import NUM_CHOICES, Quiz
 from quiz_data import get_default_quizzes
+
+# state.json lives in the project root (the folder of this file),
+# so it is found even if the program is started from another folder.
+DATA_FILE = Path(__file__).resolve().parent / "state.json"
 
 LINE = "=" * 40
 
@@ -17,9 +24,79 @@ MENU_ITEMS = [
 class QuizGame:
     """The whole quiz game: menu, quiz list and best score."""
 
-    def __init__(self):
-        self.quizzes = get_default_quizzes()  # list of Quiz
+    def __init__(self, data_file=DATA_FILE):
+        self.data_file = Path(data_file)
+        self.quizzes = []  # list of Quiz
         self.best_score = None  # None means no game has been played yet
+        self.load()
+
+    # ---------- Save / load ----------
+
+    def load(self):
+        """Load quizzes and the best score from the data file.
+
+        - File missing (first run): use the default quizzes.
+        - File broken or unreadable: show a message and restore the defaults.
+        """
+        if not self.data_file.exists():
+            print(" No data file yet. Starting with the default quizzes.")
+            self.use_defaults()
+            return
+
+        try:
+            with open(self.data_file, "r", encoding="utf-8") as file:
+                data = json.load(file)
+
+            if not isinstance(data, dict):
+                raise ValueError("the file must contain a JSON object")
+
+            quizzes = [Quiz.from_dict(item) for item in data["quizzes"]]
+
+            best_score = data.get("best_score")
+            if best_score is not None and (
+                not isinstance(best_score, int) or isinstance(best_score, bool)
+                or not 0 <= best_score <= 100
+            ):
+                raise ValueError("'best_score' must be null or a number from 0 to 100")
+
+        except (json.JSONDecodeError, KeyError, TypeError, ValueError) as error:
+            print(f" The data file is broken ({error}).")
+            print(" Restoring the default quizzes.")
+            self.use_defaults()
+            self.save()  # write a clean file over the broken one
+            return
+        except OSError as error:
+            print(f" Could not read the data file ({error}).")
+            print(" Using the default quizzes.")
+            self.use_defaults()
+            return
+
+        self.quizzes = quizzes
+        self.best_score = best_score
+        print(f" Loaded {len(self.quizzes)} quizzes from {self.data_file.name}.")
+
+    def use_defaults(self):
+        """Reset to the default quizzes and no best score."""
+        self.quizzes = get_default_quizzes()
+        self.best_score = None
+
+    def save(self):
+        """Save quizzes and the best score to the data file (UTF-8).
+
+        Returns True if saved, False if there was an error.
+        """
+        data = {
+            "quizzes": [quiz.to_dict() for quiz in self.quizzes],
+            "best_score": self.best_score,
+        }
+        try:
+            with open(self.data_file, "w", encoding="utf-8") as file:
+                # ensure_ascii=False keeps letters like é readable in the file
+                json.dump(data, file, ensure_ascii=False, indent=2)
+        except OSError as error:
+            print(f" Could not save the data file ({error}).")
+            return False
+        return True
 
     # ---------- Input handling ----------
 
@@ -84,6 +161,7 @@ class QuizGame:
             elif choice == 4:
                 self.show_score()
             elif choice == 5:
+                self.save()
                 print(" Goodbye!")
                 break
 
@@ -122,6 +200,7 @@ class QuizGame:
         if self.best_score is None or new_score > self.best_score:
             self.best_score = new_score
             print(f" New best score: {new_score} points!")
+            self.save()
 
     def add_quiz(self):
         """Ask for a new question, 4 choices and the answer, then add it."""
@@ -135,7 +214,10 @@ class QuizGame:
         answer = self.read_number(f" Answer number (1-{NUM_CHOICES}): ", 1, NUM_CHOICES)
 
         self.quizzes.append(Quiz(question, choices, answer))
-        print(f" Quiz added! There are now {len(self.quizzes)} quizzes.")
+        if self.save():
+            print(f" Quiz added and saved! There are now {len(self.quizzes)} quizzes.")
+        else:
+            print(f" Quiz added, but not saved. There are now {len(self.quizzes)} quizzes.")
 
     def show_quiz_list(self):
         """Print every saved quiz with its correct answer."""

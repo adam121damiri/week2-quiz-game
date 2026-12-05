@@ -11,8 +11,10 @@ def main():
     try:
         game.run()
     except (KeyboardInterrupt, EOFError):
-        # Ctrl+C or end of input: do not crash, exit safely.
-        print("\n Input stopped. Exiting the program safely. Goodbye!")
+        # Ctrl+C or end of input: do not crash. Save, then exit safely.
+        print("\n Input stopped. Saving and exiting safely...")
+        if game.save():
+            print(" Saved. Goodbye!")
 
 
 if __name__ == "__main__":

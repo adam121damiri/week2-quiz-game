@@ -108,6 +108,20 @@ def add_quiz(quizzes):
     print(f" Quiz added! There are now {len(quizzes)} quizzes.")
 
 
+def show_quiz_list(quizzes):
+    """Print every saved quiz with its correct answer."""
+    if not quizzes:
+        print(" There are no quizzes yet. Add a quiz first.")
+        return
+
+    print(f"\n Quiz List ({len(quizzes)} quizzes)")
+    print(LINE)
+    for number, quiz in enumerate(quizzes, start=1):
+        print(f" {number}. {quiz.question}")
+        print(f"    Answer: {quiz.answer}) {quiz.correct_choice()}")
+    print(LINE)
+
+
 def run():
     """Main loop: show the menu and run the chosen feature."""
     quizzes = get_default_quizzes()
@@ -121,7 +135,7 @@ def run():
         elif choice == 2:
             add_quiz(quizzes)
         elif choice == 3:
-            print(" [Quiz List] Coming soon.")
+            show_quiz_list(quizzes)
         elif choice == 4:
             print(" [Check Score] Coming soon.")
         elif choice == 5:

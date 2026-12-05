@@ -94,3 +94,7 @@ week2-quiz-game/
 | `best_score` | number (0 to 100) or `null` | The best score in percent. `null` means no game has been played yet. |
 
 To reset the game, delete `state.json`. The default quizzes will be used on the next run.
+
+---
+
+Made by Adam Damiri for Mission 2.

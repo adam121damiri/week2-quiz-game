@@ -122,22 +122,42 @@ def show_quiz_list(quizzes):
     print(LINE)
 
 
+def update_best_score(best_score, new_score):
+    """Return the higher of the two scores, and say if it is a new record."""
+    if new_score is None:
+        return best_score  # the game was not played
+    if best_score is None or new_score > best_score:
+        print(f" New best score: {new_score} points!")
+        return new_score
+    return best_score
+
+
+def show_score(best_score):
+    """Print the best score, or a message if no game was played yet."""
+    if best_score is None:
+        print(" No quiz has been played yet. Play a quiz first!")
+    else:
+        print(f" Best score: {best_score} points")
+
+
 def run():
     """Main loop: show the menu and run the chosen feature."""
     quizzes = get_default_quizzes()
+    best_score = None  # None means no game has been played yet
 
     while True:
         show_menu()
         choice = read_number(" Choose: ", 1, len(MENU_ITEMS))
 
         if choice == 1:
-            play_quiz(quizzes)
+            score = play_quiz(quizzes)
+            best_score = update_best_score(best_score, score)
         elif choice == 2:
             add_quiz(quizzes)
         elif choice == 3:
             show_quiz_list(quizzes)
         elif choice == 4:
-            print(" [Check Score] Coming soon.")
+            show_score(best_score)
         elif choice == 5:
             print(" Goodbye!")
             break

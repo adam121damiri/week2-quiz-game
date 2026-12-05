@@ -10,7 +10,7 @@ The project uses only Python and its standard library. It was built for Mission 
 
 ## Why Sports?
 
-I chose sports because I enjoy watching and playing them, and almost everyone knows something about football, badminton or the Olympics. That makes the quiz fun to play with friends. It also let me add questions about Indonesia's own sports history, like our first Olympic gold medal in badminton.
+I chose sports because I love playing football. Sports are also a topic that many people know and enjoy, so the quiz is fun to play with friends.
 
 ## How to Run
 

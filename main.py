@@ -1,5 +1,8 @@
 """Sports Quiz Game - a quiz game that runs in the terminal."""
 
+from quiz import NUM_CHOICES
+from quiz_data import get_default_quizzes
+
 LINE = "=" * 40
 
 MENU_ITEMS = [
@@ -48,14 +51,48 @@ def show_menu():
     print(LINE)
 
 
+def play_quiz(quizzes):
+    """Ask every quiz one by one and return the score (0 to 100).
+
+    Returns None if there are no quizzes to play.
+    """
+    if not quizzes:
+        print(" There are no quizzes yet. Add a quiz first.")
+        return None
+
+    total = len(quizzes)
+    correct = 0
+    print(f"\n Let's start! There are {total} questions.")
+
+    for number, quiz in enumerate(quizzes, start=1):
+        quiz.show(number)
+        user_answer = read_number(" Your answer: ", 1, NUM_CHOICES)
+
+        if quiz.is_correct(user_answer):
+            print(" Correct!")
+            correct += 1
+        else:
+            print(f" Wrong. The answer is {quiz.answer}) {quiz.correct_choice()}")
+
+    score = round(correct / total * 100)
+    print()
+    print(LINE)
+    print(f" Result: {correct} / {total} correct")
+    print(f" Score : {score} points")
+    print(LINE)
+    return score
+
+
 def run():
     """Main loop: show the menu and run the chosen feature."""
+    quizzes = get_default_quizzes()
+
     while True:
         show_menu()
         choice = read_number(" Choose: ", 1, len(MENU_ITEMS))
 
         if choice == 1:
-            print(" [Play Quiz] Coming soon.")
+            play_quiz(quizzes)
         elif choice == 2:
             print(" [Add Quiz] Coming soon.")
         elif choice == 3:

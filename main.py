@@ -1,6 +1,6 @@
 """Sports Quiz Game - a quiz game that runs in the terminal."""
 
-from quiz import NUM_CHOICES
+from quiz import NUM_CHOICES, Quiz
 from quiz_data import get_default_quizzes
 
 LINE = "=" * 40
@@ -38,6 +38,16 @@ def read_number(prompt, min_value, max_value):
             continue
 
         return number
+
+
+def read_text(prompt):
+    """Ask until the user types some text that is not empty."""
+    while True:
+        text = input(prompt).strip()
+        if text == "":
+            print(" Input is empty. Please type something.")
+            continue
+        return text
 
 
 def show_menu():
@@ -83,6 +93,21 @@ def play_quiz(quizzes):
     return score
 
 
+def add_quiz(quizzes):
+    """Ask for a new question, 4 choices and the answer, then add it."""
+    print("\n Add a new quiz.")
+    question = read_text(" Question: ")
+
+    choices = []
+    for number in range(1, NUM_CHOICES + 1):
+        choices.append(read_text(f" Choice {number}: "))
+
+    answer = read_number(f" Answer number (1-{NUM_CHOICES}): ", 1, NUM_CHOICES)
+
+    quizzes.append(Quiz(question, choices, answer))
+    print(f" Quiz added! There are now {len(quizzes)} quizzes.")
+
+
 def run():
     """Main loop: show the menu and run the chosen feature."""
     quizzes = get_default_quizzes()
@@ -94,7 +119,7 @@ def run():
         if choice == 1:
             play_quiz(quizzes)
         elif choice == 2:
-            print(" [Add Quiz] Coming soon.")
+            add_quiz(quizzes)
         elif choice == 3:
             print(" [Quiz List] Coming soon.")
         elif choice == 4:
